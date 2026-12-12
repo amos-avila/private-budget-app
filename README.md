@@ -1,3 +1,5 @@
+> 🐳 Available on [GHCR](https://ghcr.io/amos-avila/private-budget-app) — one-liner install, no build required.
+
 # Budget App
 
 A lightweight, self-hosted personal budget tracker built with Flask and SQLite.
@@ -17,8 +19,19 @@ A lightweight, self-hosted personal budget tracker built with Flask and SQLite.
 - Docker (or Python 3.11+ with Flask)
 - A SQLite database file (`Budget.db`)
 
-## Quick Start (Docker)
+## Quick Install (Docker)
 
+```bash
+mkdir -p data
+docker pull ghcr.io/amos-avila/private-budget-app
+docker run -d --name budget-app --restart unless-stopped \
+  -p 8765:5000 -v $(pwd)/data:/data \
+  ghcr.io/myname/private-budget-app
+```
+Open http://localhost:8765.
+
+
+Or clone & build method:
 ```bash
 # Create your database (blank is fine — sample data auto-seeds on first run)
 mkdir -p data && touch data/Budget.db
@@ -30,4 +43,6 @@ docker run -d \
   --restart unless-stopped \
   -p 8765:5000 \
   -v $(pwd)/data:/data \
-  budget-app   
+  budget-app
+```
+Open http://localhost:8765.

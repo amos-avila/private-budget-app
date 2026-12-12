@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Annual{% endblock %}
+{% block content %}
+<style>
+.budget-table { table-layout: fixed; width: 100%; }
+.budget-table col:nth-child(1) { width: 35%; }
+.budget-table col:nth-child(2) { width: 25%; }
+.budget-table col:nth-child(3) { width: 20%; }
+.budget-table col:nth-child(4) { width: 20%; }
+</style>
+
+<div class="filters">
+    <label>Year:</label>
+    <select onchange="location.href='?year='+this.value">
+        {% for y in years %}
+        <option value="{{ y }}" {{ 'selected' if y == year }}>{{ y }}</option>
+        {% endfor %}
+    </select>
+</div>
+
+{% set group_names = {'F': 'Fixed Expenses', 'V': 'Variable Expenses', 'S': 'Savings', 'I': 'Income'} %}
+{% set col_labels = {'F': ['Budget', 'Spent', 'Balance'], 'V': ['Budget', 'Spent', 'Balance'], 'S': ['Budget', 'Saved', ''], 'I': ['Expected', 'Received', '']} %}
+
+{% for gtype in ['F','V','S','I'] %}
+{% if groups[gtype] %}
+{% set gt = group_totals[gtype] %}
+<h3 style="margin:25px 0 10px;font-size:16px">
+    {{ group_names[gtype] }}
+    <span style="float:right;font-weight:400;font-size:14px;color:#666">
+        {{ col_labels[gtype][0] }}: ${{ "%.2f"|format(gt.budget) }}
+        &nbsp;|&nbsp;
+        {{ col_labels[gtype][1] }}: ${{ "%.2f"|format(gt.actuals) }}
+        {% if col_labels[gtype][2] %}
+        &nbsp;|&nbsp;
+        {{ col_labels[gtype][2] }}: <span class="{{ 'balance-pos' if (gt.balance <= 0 if gtype == 'I' else gt.balance >= 0) else 'balance-neg' }}">${{ "%.2f"|format(-gt.balance if gtype == 'I' else gt.balance) }}</span>
+        {% endif %}
+    </span>
+</h3>
+<table class="budget-table">
+    <colgroup><col><col><col><col></colgroup>
+    <thead><tr><th>Category</th><th>Budget</th><th>Actuals</th><th>Balance</th></tr></thead>
+    <tbody>
+    {% for r in groups[gtype] %}
+    <tr>
+        <td>{{ r.name }}</td>
+        <td>${{ "%.2f"|format(r.budget) }}</td>
+        <td>${{ "%.2f"|format(r.actuals) }}</td>
+        <td class="{{ 'balance-pos' if (r.balance <= 0 if gtype == 'I' else r.balance >= 0) else 'balance-neg' }}">${{ "%.2f"|format(-r.balance if gtype == 'I' else r.balance) }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+{% endfor %}
+
+<h3 style="margin:30px 0 10px;font-size:16px">Totals</h3>
+<table class="budget-table">
+    <colgroup><col><col><col><col></colgroup>
+    <thead><tr><th></th><th>Budget</th><th>Actuals</th><th>Balance</th></tr></thead>
+    <tbody>
+    <tr>
+        <td><strong>All Categories</strong></td>
+        <td>${{ "%.2f"|format(totals.budget) }}</td>
+        <td>${{ "%.2f"|format(totals.actuals) }}</td>
+        <td class="{{ 'balance-pos' if totals.balance >= 0 else 'balance-neg' }}">${{ "%.2f"|format(totals.balance) }}</td>
+    </tr>
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Autopay{% endblock %}
+{% block content %}
+<style>
+    .upcoming-green { background: #d4edda; border-left: 4px solid #28a745; }
+    .upcoming-other { background: #fff3cd; border-left: 4px solid #f39c12; }
+</style>
+
+<div class="card">
+    <h2>Next Charge for Each</h2>
+    {% set today_str = today.strftime('%Y-%m-%d') %}
+    {% for p in pending %}
+    <div class="upcoming" style="padding:12px;margin-bottom:8px;border-radius:4px;display:flex;justify-content:space-between;align-items:center;background:#fff3cd;border-left:4px solid #f39c12">
+        <span>
+            <strong>{{ p.name }}</strong> — ${{ "%.2f"|format(p.amount) }}
+            on <strong>{{ p.charge_date }}</strong>
+            <small>({{ p.frequency }})</small>
+            <span style="color:#e74c3c;font-size:11px;margin-left:6px">OVERDUE</span>
+        </span>
+        <form method="POST" action="{{ url_for('autopay_log_add', log_id=p.log_id) }}">
+            <button class="btn btn-sm btn-success">Added to Expenses?</button>
+        </form>
+    </div>
+    {% endfor %}
+    {% for u in upcoming %}
+    {% set is_green = u.charge_date <= two_weeks %}
+    <div style="padding:12px;margin-bottom:8px;border-radius:4px;display:flex;justify-content:space-between;align-items:center;{{ 'background:#d4edda;border-left:4px solid #28a745' if is_green else 'background:#d1ecf1;border-left:4px solid #17a2b8' }}">
+        <span>
+            <strong>{{ u.name }}</strong> — ${{ "%.2f"|format(u.amount) }}
+            on <strong>{{ u.charge_date }}</strong>
+            <small>({{ u.frequency }})</small>
+        </span>
+        <span style="font-size:12px;color:#666">{{ 'Within 2 weeks' if is_green else 'Later' }}</span>
+    </div>
+    {% endfor %}
+    {% if not pending and not upcoming %}
+    <p style="color:#888">No pending or upcoming charges.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Add Autopay Entry</h2>
+    <form method="POST" action="{{ url_for('autopay_add') }}" class="form-row">
+        <input type="text" name="name" placeholder="Name" required>
+        <input type="number" step="0.01" name="amount" placeholder="Amount" required>
+        <input type="text" name="from" placeholder="From (e.g. Checking)">
+        <input type="text" name="date" placeholder="Date (12 or 12-dec)">
+        <select name="frequency">
+            <option value="monthly">Monthly</option>
+            <option value="biweekly">Biweekly</option>
+            <option value="weekly">Weekly</option>
+            <option value="quarterly">Quarterly</option>
+            <option value="biannually">Biannually</option>
+            <option value="yearly">Yearly</option>
+        </select>
+        <select name="is_variable"><option value="N">Fixed</option><option value="Y">Variable</option></select>
+        <input type="text" name="description" placeholder="Description">
+        <button class="btn btn-primary">Add</button>
+    </form>
+</div>
+
+<table>
+    <thead><tr><th>Name</th><th>Amount</th><th>From</th><th>Date</th><th>Frequency</th><th>Variable</th><th>Description</th><th></th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+    <tr>
+        <td><form method="POST" action="{{ url_for('autopay_edit', aid=r.id) }}" class="inline-form">
+            <input type="hidden" name="amount" value="{{ r.amount }}"><input type="hidden" name="from" value="{{ r['from'] }}">
+            <input type="hidden" name="date" value="{{ r.date }}"><input type="hidden" name="frequency" value="{{ r.frequency }}">
+            <input type="hidden" name="is_variable" value="{{ r.is_variable }}"><input type="hidden" name="description" value="{{ r.description or '' }}">
+            <input type="text" name="name" value="{{ r.name }}">
+            <button class="btn btn-sm btn-primary">✓</button>
+        </form></td>
+        <td><form method="POST" action="{{ url_for('autopay_edit', aid=r.id) }}" class="inline-form">
+            <input type="hidden" name="name" value="{{ r.name }}"><input type="hidden" name="from" value="{{ r['from'] }}">
+            <input type="hidden" name="date" value="{{ r.date }}"><input type="hidden" name="frequency" value="{{ r.frequency }}">
+            <input type="hidden" name="is_variable" value="{{ r.is_variable }}"><input type="hidden" name="description" value="{{ r.description or '' }}">
+            <input type="number" step="0.01" name="amount" value="{{ r.amount }}" style="width:70px">
+            <button class="btn btn-sm btn-primary">✓</button>
+        </form></td>
+        <td><form method="POST" action="{{ url_for('autopay_edit', aid=r.id) }}" class="inline-form">
+            <input type="hidden" name="name" value="{{ r.name }}"><input type="hidden" name="amount" value="{{ r.amount }}">
+            <input type="hidden" name="date" value="{{ r.date }}"><input type="hidden" name="frequency" value="{{ r.frequency }}">
+            <input type="hidden" name="is_variable" value="{{ r.is_variable }}"><input type="hidden" name="description" value="{{ r.description or '' }}">
+            <input type="text" name="from" value="{{ r['from'] }}" style="width:90px">
+            <button class="btn btn-sm btn-primary">✓</button>
+        </form></td>
+        <td><form method="POST" action="{{ url_for('autopay_edit', aid=r.id) }}" class="inline-form">
+            <input type="hidden" name="name" value="{{ r.name }}"><input type="hidden" name="amount" value="{{ r.amount }}">
+            <input type="hidden" name="from" value="{{ r['from'] }}"><input type="hidden" name="frequency" value="{{ r.frequency }}">
+            <input type="hidden" name="is_variable" value="{{ r.is_variable }}"><input type="hidden" name="description" value="{{ r.description or '' }}">
+            <input type="text" name="date" value="{{ r.date or '' }}" style="width:70px" placeholder="12 or 12-dec">
+            <button class="btn btn-sm btn-primary">✓</button>
+        </form></td>
+        <td><form method="POST" action="{{ url_for('autopay_edit', aid=r.id) }}" class="inline-form">
+            <input type="hidden" name="name" value="{{ r.name }}"><input type="hidden" name="amount" value="{{ r.amount }}">
+            <input type="hidden" name="from" value="{{ r['from'] }}"><input type="hidden" name="date" value="{{ r.date }}">
+            <input type="hidden" name="is_variable" value="{{ r.is_variable }}"><input type="hidden" name="description" value="{{ r.description or '' }}">
+            <select name="frequency" style="width:90px">
+                <option value="monthly" {{ 'selected' if (r.frequency or '').lower() in ('monthly','m') }}>Monthly</option>
+                <option value="biweekly" {{ 'selected' if (r.frequency or '').lower() in ('biweekly','bi-weekly') }}>Biweekly</option>
+                <option value="weekly" {{ 'selected' if (r.frequency or '').lower() in ('weekly','w') }}>Weekly</option>
+                <option value="quarterly" {{ 'selected' if (r.frequency or '').lower() in ('quarterly','q') }}>Quarterly</option>
+                <option value="biannually" {{ 'selected' if (r.frequency or '').lower() in ('biannually','biannual','6 months','semi-annual','semiannual') }}>Biannually</option>
+                <option value="yearly" {{ 'selected' if (r.frequency or '').lower() in ('yearly','y','annual') }}>Yearly</option>
+            </select>
+            <button class="btn btn-sm btn-primary">✓</button>
+        </form></td>
+        <td><form method="POST" action="{{ url_for('autopay_edit', aid=r.id) }}" class="inline-form">
+            <input type="hidden" name="name" value="{{ r.name }}"><input type="hidden" name="amount" value="{{ r.amount }}">
+            <input type="hidden" name="from" value="{{ r['from'] }}"><input type="hidden" name="date" value="{{ r.date }}">
+            <input type="hidden" name="frequency" value="{{ r.frequency }}"><input type="hidden" name="description" value="{{ r.description or '' }}">
+            <select name="is_variable" style="width:60px"><option value="N" {{ 'selected' if r.is_variable=='N' }}>N</option><option value="Y" {{ 'selected' if r.is_variable=='Y' }}>Y</option></select>
+            <button class="btn btn-sm btn-primary">✓</button>
+        </form></td>
+        <td><form method="POST" action="{{ url_for('autopay_edit', aid=r.id) }}" class="inline-form">
+            <input type="hidden" name="name" value="{{ r.name }}"><input type="hidden" name="amount" value="{{ r.amount }}">
+            <input type="hidden" name="from" value="{{ r['from'] }}"><input type="hidden" name="date" value="{{ r.date }}">
+            <input type="hidden" name="frequency" value="{{ r.frequency }}"><input type="hidden" name="is_variable" value="{{ r.is_variable }}">
+            <input type="text" name="description" value="{{ r.description or '' }}" style="width:120px">
+            <button class="btn btn-sm btn-primary">✓</button>
+        </form></td>
+        <td><form method="POST" action="{{ url_for('autopay_delete', aid=r.id) }}" onsubmit="return confirm('Delete?')">
+            <button class="btn btn-sm btn-danger">✕</button>
+        </form></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

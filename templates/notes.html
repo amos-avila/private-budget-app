@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Notes{% endblock %}
+{% block content %}
+<style>
+    .note-item { border: 1px solid #e0e0e0; border-radius: 6px; margin-bottom: 10px; background: #fff; }
+    .note-header { padding: 12px 16px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+    .note-header:hover { background: #f9f9f9; }
+    .note-body { padding: 0 16px 16px; display: none; white-space: pre-wrap; line-height: 1.5; }
+    .note-item.open .note-body { display: block; }
+    .note-item.open .note-header { border-bottom: 1px solid #eee; }
+</style>
+
+<div class="card">
+    <h2>Add Note</h2>
+    <form method="POST" action="{{ url_for('note_add') }}" class="form-row">
+        <input type="text" name="title" placeholder="Title" required style="flex:1">
+        <input type="text" name="note" placeholder="Note text" required style="flex:2">
+        <button class="btn btn-primary">Add</button>
+    </form>
+</div>
+
+{% for n in notes %}
+<div class="note-item" id="note-{{ n.id }}">
+    <div class="note-header" onclick="this.parentElement.classList.toggle('open')">
+        <span>{{ n.title }}</span>
+        <span>
+            <button class="btn btn-sm btn-primary" onclick="event.stopPropagation(); document.getElementById('edit-{{ n.id }}').style.display = document.getElementById('edit-{{ n.id }}').style.display === 'none' ? 'block' : 'none'">Edit</button>
+            <form method="POST" action="{{ url_for('note_delete', nid=n.id) }}" style="display:inline" onsubmit="return confirm('Delete?')">
+                <button class="btn btn-sm btn-danger" onclick="event.stopPropagation()">✕</button>
+            </form>
+        </span>
+    </div>
+    <div class="note-body">{{ n.note }}</div>
+    <div id="edit-{{ n.id }}" style="display:none;padding:12px 16px;border-top:1px solid #eee">
+        <form method="POST" action="{{ url_for('note_edit', nid=n.id) }}" class="form-row">
+            <input type="text" name="title" value="{{ n.title }}" required style="flex:1">
+            <textarea name="note" rows="3" required style="flex:2;width:100%;margin-top:8px;padding:8px;border:1px solid #ccc;border-radius:4px">{{ n.note }}</textarea>
+            <button class="btn btn-primary" style="margin-top:8px">Save</button>
+        </form>
+    </div>
+</div>
+{% else %}
+<p style="color:#888;padding:20px;text-align:center">No notes yet.</p>
+{% endfor %}
+{% endblock %}

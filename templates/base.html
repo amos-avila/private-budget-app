@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Budget{% endblock %}</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f7fa; color: #333; }
+        nav { background: #2c3e50; padding: 0; display: flex; }
+        nav a { color: #ecf0f1; text-decoration: none; padding: 14px 24px; display: block; }
+        nav a:hover, nav a.active { background: #34495e; }
+        .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+        table { font-size: 13px; width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+        th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #34495e; color: #fff; font-weight: 600; }
+        tr:hover { background: #f9f9f9; }
+        .filters { margin-bottom: 20px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+        .filters select, .filters input { padding: 8px 12px; border: 1px solid #ccc; border-radius: 4px; }
+        .btn { padding: 6px 14px; border: none; border-radius: 4px; cursor: pointer; font-size: 13px; }
+        .btn-danger { background: #e74c3c; color: #fff; }
+        .btn-primary { background: #3498db; color: #fff; }
+        .btn-success { background: #27ae60; color: #fff; }
+        .btn-sm { padding: 4px 10px; font-size: 12px; }
+        .balance-pos { color: #27ae60; font-weight: 600; }
+        .balance-neg { color: #e74c3c; font-weight: 600; }
+        .form-row { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; align-items: center; }
+        .form-row input, .form-row select { padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+        .card { background: #fff; border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+        .card h2 { margin-bottom: 15px; font-size: 18px; }
+        .type-badge { font-size: 11px; padding: 2px 6px; border-radius: 3px; background: #ecf0f1; }
+        .upcoming { background: #fff3cd; border-left: 4px solid #f39c12; padding: 12px; margin-bottom: 8px; border-radius: 4px; }
+        input[type="date"], input[type="number"] { padding: 6px 10px; border: 1px solid #ccc; border-radius: 4px; width: 100%; }
+        .inline-form { display: flex; gap: 6px; align-items: center; }
+        .inline-form input, .inline-form select { padding: 4px 8px; border: 1px solid #ddd; border-radius: 3px; font-size: 13px; }
+    </style>
+</head>
+<body>
+<nav>
+    <a href="{{ url_for('budget_page') }}" class="{{ 'active' if request.endpoint == 'budget_page' }}">Budget</a>
+    <a href="{{ url_for('expenses_page') }}" class="{{ 'active' if request.endpoint == 'expenses_page' }}">Expenses</a>
+    <a href="{{ url_for('categories_page') }}" class="{{ 'active' if request.endpoint == 'categories_page' }}">Categories</a>
+    <a href="{{ url_for('autopay_page') }}" class="{{ 'active' if request.endpoint == 'autopay_page' }}">{{ 'Autopay !!' if has_pending_autopay else 'Autopay' }}</a>
+    <a href="{{ url_for('annual_page') }}" class="{{ 'active' if request.endpoint == 'annual_page' }}">Annual</a>
+    <a href="{{ url_for('monthly_page') }}" class="{{ 'active' if request.endpoint == 'monthly_page' }}">Monthly</a>
+    <a href="{{ url_for('sanity_page') }}" class="{{ 'active' if request.endpoint == 'sanity_page' }}">Sanity Check</a>
+    <a href="{{ url_for('notes_page') }}" class="{{ 'active' if request.endpoint == 'notes_page' }}">Notes</a>
+    <a href="{{ url_for('help_page') }}" class="{{ 'active' if request.endpoint == 'help_page' }}">How to Use</a>
+</nav>
+<div class="container">
+    {% block content %}{% endblock %}
+</div>
+</body>
+</html>

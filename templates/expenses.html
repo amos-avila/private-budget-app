@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Expenses{% endblock %}
+{% block content %}
+<div class="filters">
+    <label>Filter:</label>
+    <select id="filter-type" onchange="toggleFilter()">
+        <option value="month" {{ 'selected' if month }}>Month</option>
+        <option value="quarter" {{ 'selected' if quarter }}>Quarter</option>
+    </select>
+    <div id="month-filters">
+        <select onchange="location.href='?month='+this.value+'&year='+document.getElementById('year').value">
+            {% for m in months %}
+            <option value="{{ m }}" {{ 'selected' if m == month }}>{{ ['','January','February','March','April','May','June','July','August','September','October','November','December'][m] }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div id="quarter-filters" style="display:none">
+        <select onchange="location.href='?quarter='+this.value+'&year='+document.getElementById('year').value">
+            {% for q in quarters %}
+            <option value="{{ q }}" {{ 'selected' if q == quarter }}>Q{{ q }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <label>Year:</label>
+    <select id="year" onchange="location.search">
+        {% for y in years %}
+        <option value="{{ y }}" {{ 'selected' if y == year }}>{{ y }}</option>
+        {% endfor %}
+    </select>
+</div>
+
+<script>
+function toggleFilter(){
+    const v = document.getElementById('filter-type').value;
+    document.getElementById('month-filters').style.display = v==='month'?'inline':'none';
+    document.getElementById('quarter-filters').style.display = v==='quarter'?'inline':'none';
+}
+function shiftDate(delta){
+    const el = document.getElementById('new-date');
+    const d = new Date(el.value + 'T00:00:00');
+    d.setDate(d.getDate() + delta);
+    el.value = d.toISOString().split('T')[0];
+}
+</script>
+
+<!-- New expense form (top) -->
+<div class="card" style="margin-bottom:20px">
+    <form method="POST" action="{{ url_for('expense_add') }}">
+        <div class="form-row">
+            <button type="button" class="btn btn-sm" onclick="shiftDate(-1)">−1</button>
+            <input type="date" id="new-date" name="date" value="{{ default_date }}" required style="width:130px">
+            <button type="button" class="btn btn-sm" onclick="shiftDate(1)">+1</button>
+            <select name="category_id" required>
+                <option value="">-- select --</option>
+                {% for c in cats %}<option value="{{ c.id }}">{{ c.category }}</option>{% endfor %}
+            </select>
+            <input type="number" step="0.01" name="amount" placeholder="Amount" required style="width:90px">
+            <input type="text" name="description" placeholder="Description" style="flex:1">
+            <button class="btn btn-success">Add</button>
+        </div>
+    </form>
+</div>
+
+<table>
+    <thead><tr><th>Date</th><th>Category</th><th>Amount</th><th>Description</th><th></th></tr></thead>
+    <tbody>
+    {% for e in expenses %}
+    <tr>
+        <td>
+            <form method="POST" action="{{ url_for('expense_edit', eid=e.id) }}" class="inline-form">
+                <input type="hidden" name="category_id" value="{{ e.category_id }}">
+                <input type="hidden" name="amount" value="{{ e.amount }}">
+                <input type="hidden" name="description" value="{{ e.description or '' }}">
+                <input type="date" name="date" value="{{ e.date }}">
+                <button class="btn btn-sm btn-primary">✓</button>
+            </form>
+        </td>
+        <td>
+            <form method="POST" action="{{ url_for('expense_edit', eid=e.id) }}" class="inline-form">
+                <input type="hidden" name="date" value="{{ e.date }}">
+                <input type="hidden" name="amount" value="{{ e.amount }}">
+                <input type="hidden" name="description" value="{{ e.description or '' }}">
+                <select name="category_id">
+                    {% for c in cats %}
+                    <option value="{{ c.id }}" {{ 'selected' if c.id == e.category_id }}>{{ c.category }}</option>
+                    {% endfor %}
+                </select>
+                <button class="btn btn-sm btn-primary">✓</button>
+            </form>
+        </td>
+        <td>
+            <form method="POST" action="{{ url_for('expense_edit', eid=e.id) }}" class="inline-form">
+                <input type="hidden" name="date" value="{{ e.date }}">
+                <input type="hidden" name="category_id" value="{{ e.category_id }}">
+                <input type="hidden" name="description" value="{{ e.description or '' }}">
+                <input type="number" step="0.01" name="amount" value="{{ e.amount }}" style="width:70px">
+                <button class="btn btn-sm btn-primary">✓</button>
+            </form>
+        </td>
+        <td>
+            <form method="POST" action="{{ url_for('expense_edit', eid=e.id) }}" class="inline-form">
+                <input type="hidden" name="date" value="{{ e.date }}">
+                <input type="hidden" name="category_id" value="{{ e.category_id }}">
+                <input type="hidden" name="amount" value="{{ e.amount }}">
+                <input type="text" name="description" value="{{ e.description or '' }}" style="width:150px">
+                <button class="btn btn-sm btn-primary">✓</button>
+            </form>
+        </td>
+        <td>
+            <form method="POST" action="{{ url_for('expense_delete', eid=e.id) }}" onsubmit="return confirm('Delete?')">
+                <button class="btn btn-sm btn-danger">✕</button>
+            </form>
+        </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" style="text-align:center;padding:30px;color:#888">No expenses for this period.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

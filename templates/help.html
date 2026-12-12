@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}How to Use{% endblock %}
+{% block content %}
+<style>
+    .help-item { border: 1px solid #e0e0e0; border-radius: 6px; margin-bottom: 10px; background: #fff; }
+    .help-header { padding: 12px 16px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 15px; }
+    .help-header:hover { background: #f9f9f9; }
+    .help-body { padding: 0 16px 16px; display: none; white-space: pre-wrap; line-height: 1.6; font-size: 14px; }
+    .help-item.open .help-body { display: block; }
+    .help-item.open .help-header { border-bottom: 1px solid #eee; }
+</style>
+
+<div class="help-item open" id="help-1">
+    <div class="help-header" onclick="this.parentElement.classList.toggle('open')">
+        <span>Budget</span><span>▼</span>
+    </div>
+    <div class="help-body">Shows your monthly budget broken into four groups: Fixed Expenses, Variable Expenses, Savings, and Income. Use the month/year selectors at the top to review any past month. Each row shows the budget you set, what you actually spent, and the remaining balance. Click "Set" next to any budget value to update it — if you change it within the same month, the existing entry is updated. That being said, the budget cannot be altered retroactively, any changes you make will be applied toward the current and future months, and previous months keep their original budgets. The Totals table at the bottom shows your overall position: total budgeted (F+V+S), total spent, and net balance (income received minus expenses).</div>
+</div>
+
+<div class="help-item" id="help-2">
+    <div class="help-header" onclick="this.parentElement.classList.toggle('open')">
+        <span>Expenses</span><span>▼</span>
+    </div>
+    <div class="help-body">A list of all your transactions, newest first. Use the filters at the top to view a specific month or quarter. The form at the top lets you add a new expense — the date defaults to today, and the −1 / +1 buttons let you adjust it quickly. After submitting, the date stays in the box so you can log multiple entries for the same day. Click the ✓ button in any cell to edit that field, or ✕ to delete the entire row.</div>
+</div>
+
+<div class="help-item" id="help-3">
+    <div class="help-header" onclick="this.parentElement.classList.toggle('open')">
+        <span>Categories</span><span>▼</span>
+    </div>
+    <div class="help-body">This is where you define your spending categories. Each category has a type: Fixed Expense (F), Variable Expense (V), Savings (S), or Income (I). When you add a new category, a budget of $0 is automatically created for it and it's set to active. Use the Activate/Deactivate button to toggle a category on or off for the current month. Deactivated categories won't appear on the Budget page for that month. Categories that have a transaction linked to them cannot be deleted.</div>
+</div>
+
+<div class="help-item" id="help-4">
+    <div class="help-header" onclick="this.parentElement.classList.toggle('open')">
+        <span>Autopay</span><span>▼</span>
+    </div>
+    <div class="help-body">Track your recurring charges (subscriptions, rent, utilities, etc.). The "Next Charge for Each" section at the top shows upcoming and overdue charges color-coded: yellow = overdue, green = within 2 weeks, light blue = later. When a charge comes due, it appears in this section until you click "Added to Expenses?" to dismiss it. Below that, you can add, edit, or delete your recurring charges. The date field accepts formats like "12" (12th of every month) or "12-dec" (which can be used for yearly or other frequency calculations). Frequency options: yearly, biannually, quarterly, monthly, biweekly, weekly.</div>
+</div>
+
+<div class="help-item" id="help-5">
+    <div class="help-header" onclick="this.parentElement.classList.toggle('open')">
+        <span>Annual</span><span>▼</span>
+    </div>
+    <div class="help-body">A read-only yearly summary. Same structure as the Budget page but aggregates all 12 months for the selected year. Shows total budget, total actuals (spent/earned), and balance per category, grouped by type. Useful for seeing your full-year picture at a glance.</div>
+</div>
+
+<div class="help-item" id="help-6">
+    <div class="help-header" onclick="this.parentElement.classList.toggle('open')">
+        <span>Monthly</span><span>▼</span>
+    </div>
+    <div class="help-body">A read-only table that breaks down actuals (total spent/earned) by month (Jan–Dec columns) for the selected year. Each row shows the annual budget, what was spent each month, the overall balance, and the monthly average. Great for spotting which months you overspent or trends.</div>
+</div>
+
+<div class="help-item" id="help-7">
+    <div class="help-header" onclick="this.parentElement.classList.toggle('open')">
+        <span>Notes</span><span>▼</span>
+    </div>
+    <div class="help-body">A personal scratchpad. Add notes with a title and text. Click a note's title to expand or collapse it. Use the Edit button to modify an existing note. Notes are yours alone — no structure, no rules.</div>
+</div>
+
+<div class="help-item" id="help-8">
+    <div class="help-header" onclick="this.parentElement.classList.toggle('open')">
+        <span>Sanity Check</span><span>▼</span>
+    </div>
+    <div class="help-body">A quick way to verify your bank balance makes sense. Record your actual bank balance (or total across bank and credit cards balances) at any time. The page then calculates what your balance should be based on all expenses and income you've logged since your last entry. If the numbers are close, you're good. If they're far apart, double-check for missed entries. You can add an optional note to each recording (e.g., "after paying rent"). The history is capped at 15 entries — the oldest is removed when a new one is added.</div>
+</div>
+
+<div class="help-item" id="help-9">
+    <div class="help-header" onclick="this.parentElement.classList.toggle('open')">
+        <span>Safety</span><span>▼</span>
+    </div>
+    <div class="help-body">This is a local app connected to a local database in your machine. Nothing is processed, sent, or shared over the internet. It is encouraged you set regular backups of your database in case of data corruption or loss.</div>
+</div>
+{% endblock %}

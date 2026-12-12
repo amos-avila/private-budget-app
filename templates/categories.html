@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Categories{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Add New Category</h2>
+    <form method="POST" action="{{ url_for('category_add') }}" class="form-row">
+        <input type="text" name="name" placeholder="Category name" required>
+        <select name="type">
+            <option value="F">Fixed Expense</option>
+            <option value="V">Variable Expense</option>
+            <option value="S">Savings</option>
+            <option value="I">Income</option>
+        </select>
+        <button class="btn btn-primary">Add</button>
+    </form>
+</div>
+
+<table>
+    <thead><tr><th>Category</th><th>Type</th><th>Status</th><th>Last Changed</th><th></th></tr></thead>
+    <tbody>
+    {% for c in cats %}
+    <tr>
+        <td>{{ c.category }}</td>
+        <td><span class="type-badge">{{ c.type }}</span></td>
+        <td>{{ c.is_active or 'N' }}{% if c.is_active == 'Y' %} <small>(Active)</small>{% else %} <small>(Inactive)</small>{% endif %}</td>
+        <td>{{ c.ac_date or '—' }}</td>
+        <td>
+            <form method="POST" action="{{ url_for('category_toggle', cid=c.id) }}" style="display:inline">
+                <button class="btn btn-sm {{ 'btn-danger' if c.is_active == 'Y' else 'btn-success' }}">
+                    {{ 'Deactivate' if c.is_active == 'Y' else 'Activate' }}
+                </button>
+            </form>
+            {% if c.tx_count == 0 %}
+            <form method="POST" action="{{ url_for('category_delete', cid=c.id) }}" style="display:inline;margin-left:6px" onsubmit="return confirm('Delete this category?')">
+                <button class="btn btn-sm btn-danger">✕</button>
+            </form>
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

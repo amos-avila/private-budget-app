@@ -18,12 +18,114 @@ def get_db():
 
 def init_db():
     conn = get_db()
-    try:
-        conn.execute("ALTER TABLE active_category ADD COLUMN date_updated TEXT")
-        conn.commit()
-    except sqlite3.OperationalError:
-        pass
+    conn.execute("""CREATE TABLE IF NOT EXISTS "categories" (
+        "id" INTEGER NOT NULL UNIQUE,
+        "category" TEXT NOT NULL UNIQUE,
+        "type" TEXT NOT NULL DEFAULT 'F',
+        PRIMARY KEY("id" AUTOINCREMENT)
+    )""")
+    conn.execute("""CREATE TABLE IF NOT EXISTS "budget" (
+        "id" INTEGER NOT NULL UNIQUE,
+        "category" INTEGER NOT NULL,
+        "budget" NUMERIC NOT NULL,
+        "date_updated" TEXT NOT NULL,
+        PRIMARY KEY("id" AUTOINCREMENT),
+        FOREIGN KEY("category") REFERENCES "categories"("id")
+    )""")
+    conn.execute("""CREATE TABLE IF NOT EXISTS "active_category" (
+        "id" INTEGER NOT NULL UNIQUE,
+        "category_id" INTEGER NOT NULL,
+        "is_active" TEXT NOT NULL DEFAULT 'Y',
+        "date_updated" TEXT,
+        PRIMARY KEY("id" AUTOINCREMENT)
+    )""")
+    conn.execute("""CREATE TABLE IF NOT EXISTS "expenses" (
+        "id" INTEGER NOT NULL UNIQUE,
+        "date" DATE NOT NULL,
+        "category_id" INTEGER NOT NULL,
+        "amount" NUMERIC NOT NULL,
+        "description" TEXT,
+        PRIMARY KEY("id" AUTOINCREMENT),
+        FOREIGN KEY("category_id") REFERENCES "categories"("id")
+    )""")
+    conn.execute("""CREATE TABLE IF NOT EXISTS "autopay" (
+        "id" INTEGER NOT NULL UNIQUE,
+        "name" TEXT NOT NULL,
+        "amount" NUMERIC NOT NULL,
+        "from" TEXT NOT NULL DEFAULT 'WF Checking',
+        "date" TEXT,
+        "frequency" TEXT,
+        "is_variable" TEXT NOT NULL DEFAULT 'N',
+        "description" TEXT,
+        PRIMARY KEY("id" AUTOINCREMENT)
+    )""")
+    conn.execute("""CREATE TABLE IF NOT EXISTS "notes" (
+        "id" INTEGER NOT NULL UNIQUE,
+        "title" TEXT,
+        "note" TEXT,
+        PRIMARY KEY("id" AUTOINCREMENT)
+    )""")
+    conn.execute("""CREATE TABLE IF NOT EXISTS "autopay_log" (
+        "id" INTEGER NOT NULL UNIQUE,
+        "autopay_id" INTEGER NOT NULL,
+        "charge_date" TEXT NOT NULL,
+        "is_added" TEXT NOT NULL DEFAULT 'N',
+        PRIMARY KEY("id" AUTOINCREMENT),
+        FOREIGN KEY("autopay_id") REFERENCES "autopay"("id")
+    )""")
+    conn.execute("""CREATE TABLE IF NOT EXISTS "balance_check" (
+        "id" INTEGER NOT NULL UNIQUE,
+        "balance" NUMERIC NOT NULL,
+        "date" TEXT NOT NULL,
+        "note" TEXT,
+        PRIMARY KEY("id" AUTOINCREMENT)
+    )""")
+    conn.commit()
+
+    # Seed example data if DB is blank
+    cat_count = conn.execute("SELECT COUNT(*) FROM categories").fetchone()[0]
+    if cat_count == 0:
+        seed_example_data(conn)
     conn.close()
+
+
+def seed_example_data(conn):
+    today = date.today()
+    now_str = today.strftime('%Y-%m-%d')
+
+    # Categories
+    cats = [
+        ('Income', 'I', 2000),
+        ('Mortgage', 'F', 1500),
+        ('Investing', 'S', 200),
+        ('Groceries', 'V', 300),
+    ]
+    cat_ids = {}
+    for name, ctype, budget_val in cats:
+        cur = conn.execute("INSERT INTO categories (category, type) VALUES (?, ?)", (name, ctype))
+        cid = cur.lastrowid
+        cat_ids[name] = cid
+        conn.execute("INSERT INTO budget (category, budget, date_updated) VALUES (?, ?, ?)", (cid, budget_val, now_str))
+        conn.execute("INSERT INTO active_category (category_id, is_active, date_updated) VALUES (?, 'Y', ?)", (cid, now_str))
+
+    # Expenses (4, 3, 2, 1 days before today)
+    expenses = [
+        ('Income', 1999, 4),
+        ('Mortgage', 1520, 3),
+        ('Investing', 200, 2),
+        ('Groceries', 215, 1),
+    ]
+    for name, amount, days_ago in expenses:
+        exp_date = (today - timedelta(days=days_ago)).strftime('%Y-%m-%d')
+        conn.execute("INSERT INTO expenses (date, category_id, amount, description) VALUES (?, ?, ?, 'Example')",
+                     (exp_date, cat_ids[name], amount))
+
+    # Autopay example
+    sub_date = (today - timedelta(days=1)).strftime('%Y-%m-%d')
+    conn.execute("""INSERT INTO autopay (name, amount, "from", date, frequency, is_variable, description)
+                    VALUES ('Subscription', 15, '', ?, 'monthly', 'N', 'Example')""", (sub_date,))
+
+    conn.commit()
 
 def get_budget_for_month(conn, category_id, year, month):
     last_day = monthrange(year, month)[1]
